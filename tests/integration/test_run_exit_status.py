@@ -190,6 +190,7 @@ def test_empty_reply_exits_1(run_task: Run, server: _ModelServer, body: str) -> 
     assert (result.exit_code, result.stdout) == (1, "")
     assert "empty reply" in result.stderr
     assert "again" in result.stderr
+    assert "Conversation:" not in result.stderr
 
 
 def test_a_declined_task_exits_1_without_half_an_answer(

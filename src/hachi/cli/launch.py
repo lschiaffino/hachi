@@ -446,9 +446,9 @@ def _run_task(prompt: str, saved: SavedSession | None) -> None:
                 pass
             _say_what_still_runs(threading.enumerate(), _say_notice)
 
-    _say_notice(f"Conversation: {conversation_id}")
     outcome = turn_outcome(response)
     if outcome is not TurnOutcome.EMPTY:
+        _say_notice(f"Conversation: {conversation_id}")
         # Raw echo (not console.print): keep stdout unwrapped and ANSI-free so the
         # reply pipes cleanly into `jq`, files, and downstream commands.
         typer.echo(unquote_markers(response))

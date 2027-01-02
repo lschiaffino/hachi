@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import sqlite3
 import subprocess
 import sys
 from collections.abc import Callable
@@ -12,7 +11,6 @@ from click.testing import Result
 from typer.testing import CliRunner
 
 from hachi.cli.main import app
-from hachi.core.sessions import SessionStore
 from tests.integration.gateway_restarts import COST_OF_A_TURN, World, first_run, sql
 
 Run = Callable[..., Result]
@@ -87,16 +85,11 @@ def test_a_conversation_that_is_open_elsewhere_gets_no_message(run_once: Run) ->
     assert _messages(first) == ["one", "RESULT one"]
 
 
-def test_a_run_without_the_earlier_messages_asks_nothing(
-    run_once: Run, world: World, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_a_run_without_the_earlier_messages_asks_nothing(run_once: Run, world: World) -> None:
     first = _id_from(run_once("one"))
+    sql("ALTER TABLE messages RENAME COLUMN content TO lost")
     asked = len(world.model.requests)
 
-    def _fail(*_args: object, **_options: object) -> None:
-        raise sqlite3.OperationalError("disk I/O error")
-
-    monkeypatch.setattr(SessionStore, "get_session_messages", _fail)
     result = run_once("two", "--session", first)
 
     assert (result.exit_code, result.stdout) == (1, "")
